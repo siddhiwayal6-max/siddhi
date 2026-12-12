@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirAware – Smart Air Pollution Monitoring System</title>
+  <meta
+    name="description"
+    content="AirAware is a smart air pollution monitoring dashboard displaying sample AQI levels, PM2.5, PM10, weather metrics, trend charts, forecasts, health guidance, and alerts."
+  />
+
+  <!-- Google Fonts (Inter) with clean system-font fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Chart.js Library (CDN with built-in Canvas fallback in js/charts.js if offline) -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+    defer
+  ></script>
+</head>
+<body>
+  <!-- =========================================================
+       TOAST NOTIFICATION CONTAINER (for live alert popups)
+       ========================================================= -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- =========================================================
+       STICKY NAVIGATION BAR
+       ========================================================= -->
+  <header class="site-header" id="top">
+    <nav class="navbar container" aria-label="Main Navigation">
+      <!-- Brand Logo -->
+      <a href="#home" class="brand-logo" aria-label="AirAware Home">
+        <span class="logo-icon" aria-hidden="true">
+          <!-- Custom SVG Logo: Airwave + Leaf motif -->
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="airawareGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#airawareGrad)" />
+            <path
+              d="M11 22.5C11 16.7 15.7 12 21.5 12H28.5C28.5 18.4 23.8 23.5 17.5 23.5H13.5"
+              stroke="#ffffff"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M11 27.5H23.5M14.5 18.5C17 17.2 20.5 16.5 24 16.5"
+              stroke="#e0f2fe"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Air<span>Aware</span></span>
+          <span class="brand-tagline">Smart Air Monitor</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#home" class="nav-link active">Home</a></li>
+        <li><a href="#dashboard" class="nav-link">Dashboard</a></li>
+        <li><a href="#trends" class="nav-link">Trends</a></li>
+        <li><a href="#health" class="nav-link">Health Advice</a></li>
+        <li><a href="#forecast" class="nav-link">Forecast</a></li>
+        <li><a href="#alerts" class="nav-link">Alerts <span id="nav-alert-count" class="nav-badge">0</span></a></li>
+      </ul>
+
+      <!-- Right Action & Mobile Menu Button -->
+      <div class="nav-actions">
+        <span class="demo-pill" title="Displays realistic sample monitoring data for demonstration">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Sample Data Mode
+        </span>
+        <button
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         1. HOMEPAGE HERO & INTRODUCTION
+         ========================================================= -->
+    <section id="home" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            Smart Air Pollution Monitoring System
+          </div>
+
+          <h1 class="hero-title">
+            Breathe Smarter with <span class="gradient-text">Clear, Actionable</span> Air Insights
+          </h1>
+
+          <p class="hero-description">
+            AirAware helps communities track air quality metrics, visualize pollution trends, explore
+            AQI-based health advice, and stay ahead of poor air days with smart forecasts and
+            customizable alert thresholds.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#dashboard" class="btn btn-primary">
+              Explore Air Dashboard
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+            <a href="#health" class="btn btn-secondary">
+              View Health Guidance
+            </a>
+          </div>
+
+          <!-- Key System Highlights -->
+          <div class="hero-highlights">
+            <div class="highlight-item">
+              <span class="highlight-icon green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                  <line x1="9" y1="9" x2="9.01" y2="9" />
+                  <line x1="15" y1="9" x2="15.01" y2="9" />
+                </svg>
+              </span>
+              <div>
+                <strong>5-Tier AQI Scale</strong>
+                <span>Green to Purple alerts</span>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-icon blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+              </span>
+              <div>
+                <strong>Trend Analytics</strong>
+                <span>24h &amp; 7-day charts</span>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-icon teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </span>
+              <div>
+                <strong>Smart Alerts</strong>
+                <span>Custom AQI thresholds</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Summary Snapshot Card -->
+        <div class="hero-preview-wrapper">
+          <div class="hero-preview-card card">
+            <div class="preview-card-header">
+              <div>
+                <span class="preview-label">Active Monitoring Location</span>
+                <h2 id="hero-city-name" class="preview-city">Bengaluru, IN</h2>
+              </div>
+              <span id="hero-aqi-badge" class="aqi-pill aqi-yellow">Moderate</span>
+            </div>
+
+            <div class="preview-aqi-display">
+              <div id="hero-aqi-circle" class="aqi-ring aqi-yellow">
+                <span id="hero-aqi-value" class="aqi-ring-number">78</span>
+                <span class="aqi-ring-label">AQI (US)</span>
+              </div>
+              <div class="preview-mini-metrics">
+                <div class="mini-metric">
+                  <span>PM2.5</span>
+                  <strong id="hero-pm25">24.6 µg/m³</strong>
+                </div>
+                <div class="mini-metric">
+                  <span>PM10</span>
+                  <strong id="hero-pm10">49.2 µg/m³</strong>
+                </div>
+                <div class="mini-metric">
+                  <span>Temp / Humidity</span>
+                  <strong id="hero-weather">26°C • 61%</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="preview-footer-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <span>
+                Note: All figures shown are realistic <strong>sample dataset readings</strong> for demonstration, not live hardware sensor feeds.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. LOCATION SEARCH & LIVE AIR QUALITY DASHBOARD
+         ========================================================= -->
+    <section id="dashboard" class="section">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-tag">Monitoring Dashboard</span>
+            <h2 class="section-title">Air Quality Overview</h2>
+            <p class="section-subtitle">
+              Search a city or pick a preset station to inspect sample AQI, particulate matter, and weather conditions.
+            </p>
+          </div>
+
+          <div class="dashboard-controls">
+            <button id="unit-toggle-btn" class="btn btn-outline btn-sm" type="button" title="Toggle temperature unit">
+              Temp: <strong id="unit-label">°C</strong>
+            </button>
+            <button id="simulate-refresh-btn" class="btn btn-primary btn-sm" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              Simulate Reading
+            </button>
+          </div>
+        </div>
+
+        <!-- Location Search Bar & Quick Preset Chips -->
+        <div class="search-panel card">
+          <form id="location-search-form" class="search-form" autocomplete="off">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                id="location-search-input"
+                class="search-input"
+                placeholder="Search city (e.g., Zurich, Bengaluru, Los Angeles, Jakarta, New Delhi)..."
+                aria-label="Search monitoring location"
+              />
+              <button id="clear-search-btn" class="clear-search-btn" type="button" aria-label="Clear search" hidden>
+                &times;
+              </button>
+              <!-- Autocomplete dropdown -->
+              <ul id="search-suggestions" class="search-suggestions" role="listbox" hidden></ul>
+            </div>
+            <button type="submit" class="btn btn-primary">Search Location</button>
+          </form>
+
+          <p id="search-feedback" class="search-feedback" aria-live="polite"></p>
+
+          <div class="preset-cities">
+            <span class="preset-label">Quick Stations (All 5 AQI Levels):</span>
+            <div id="preset-city-chips" class="preset-chips">
+              <!-- Populated dynamically by js/app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+          <!-- Primary AQI Card -->
+          <article id="aqi-main-card" class="card aqi-hero-card aqi-surface-yellow">
+            <div class="aqi-card-top">
+              <div>
+                <span class="card-kicker">Selected Station (Sample Feed)</span>
+                <h3 id="dash-city-title" class="dash-city-title">Bengaluru, IN</h3>
+                <p id="dash-station-name" class="dash-station-name">Indiranagar Urban Station • Updated <span id="dash-updated-time">Just now</span></p>
+              </div>
+              <span id="dash-aqi-badge" class="aqi-pill aqi-yellow">Moderate</span>
+            </div>
+
+            <div class="aqi-score-row">
+              <div class="aqi-score-block">
+                <span id="dash-aqi-number" class="aqi-big-number">78</span>
+                <span class="aqi-unit-caption">US AQI Index</span>
+              </div>
+              <p id="dash-aqi-summary" class="aqi-summary-text">
+                Air quality is acceptable; however, unusually sensitive individuals may experience mild discomfort.
+              </p>
+            </div>
+
+            <!-- 5-Tier Colour-Coded AQI Scale Bar -->
+            <div class="aqi-scale-wrapper">
+              <div class="aqi-scale-bar" aria-label="AQI colour scale from Green to Purple">
+                <span class="scale-seg seg-green" title="0-50 Good"></span>
+                <span class="scale-seg seg-yellow" title="51-100 Moderate"></span>
+                <span class="scale-seg seg-orange" title="101-150 Sensitive"></span>
+                <span class="scale-seg seg-red" title="151-200 Unhealthy"></span>
+                <span class="scale-seg seg-purple" title="201+ Very Unhealthy"></span>
+                <div id="aqi-scale-marker" class="scale-marker" style="left: 26%;" aria-hidden="true"></div>
+              </div>
+              <div class="aqi-scale-labels">
+                <span>0<br />Good</span>
+                <span>51<br /><span class="label-full">Moderate</span><span class="label-short">Mod.</span></span>
+                <span>101<br /><span class="label-full">Sensitive</span><span class="label-short">Sens.</span></span>
+                <span>151<br /><span class="label-full">Unhealthy</span><span class="label-short">Poor</span></span>
+                <span>201+<br /><span class="label-full">Very Unhealthy</span><span class="label-short">Severe</span></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Four Pollutant & Weather Metric Cards -->
+          <div class="metrics-subgrid">
+            <!-- PM2.5 -->
+            <article class="card metric-card">
+              <div class="metric-header">
+                <span class="metric-icon blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3" />
+                    <circle cx="6" cy="8" r="1.5" />
+                    <circle cx="18" cy="9" r="1.5" />
+                    <circle cx="8" cy="17" r="1.5" />
+                    <circle cx="17" cy="16" r="2" />
+                  </svg>
+                </span>
+                <span class="metric-title">PM2.5</span>
+                <span id="pm25-status-tag" class="mini-status">Elevated</span>
+              </div>
+              <div class="metric-value-row">
+                <strong id="dash-pm25" class="metric-value">24.6</strong>
+                <span class="metric-unit">µg/m³</span>
+              </div>
+              <p class="metric-note">Fine inhalable particles (&le; 2.5 µm)</p>
+              <div class="metric-bar-track">
+                <div id="pm25-bar" class="metric-bar-fill blue" style="width: 35%;"></div>
+              </div>
+            </article>
+
+            <!-- PM10 -->
+            <article class="card metric-card">
+              <div class="metric-header">
+                <span class="metric-icon green" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
+                  </svg>
+                </span>
+                <span class="metric-title">PM10</span>
+                <span id="pm10-status-tag" class="mini-status">Fair</span>
+              </div>
+              <div class="metric-value-row">
+                <strong id="dash-pm10" class="metric-value">49.2</strong>
+                <span class="metric-unit">µg/m³</span>
+              </div>
+              <p class="metric-note">Coarse dust &amp; aerosols (&le; 10 µm)</p>
+              <div class="metric-bar-track">
+                <div id="pm10-bar" class="metric-bar-fill green" style="width: 32%;"></div>
+              </div>
+            </article>
+
+            <!-- Temperature -->
+            <article class="card metric-card">
+              <div class="metric-header">
+                <span class="metric-icon amber" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                  </svg>
+                </span>
+                <span class="metric-title">Temperature</span>
+                <span id="temp-status-tag" class="mini-status">Warm</span>
+              </div>
+              <div class="metric-value-row">
+                <strong id="dash-temp" class="metric-value">26</strong>
+                <span id="dash-temp-unit" class="metric-unit">°C</span>
+              </div>
+              <p class="metric-note">Ambient air temperature</p>
+              <div class="metric-bar-track">
+                <div id="temp-bar" class="metric-bar-fill amber" style="width: 56%;"></div>
+              </div>
+            </article>
+
+            <!-- Humidity -->
+            <article class="card metric-card">
+              <div class="metric-header">
+                <span class="metric-icon sky" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                  </svg>
+                </span>
+                <span class="metric-title">Humidity</span>
+                <span id="humidity-status-tag" class="mini-status">Comfortable</span>
+              </div>
+              <div class="metric-value-row">
+                <strong id="dash-humidity" class="metric-value">61</strong>
+                <span class="metric-unit">%</span>
+              </div>
+              <p class="metric-note">Relative moisture in air</p>
+              <div class="metric-bar-track">
+                <div id="humidity-bar" class="metric-bar-fill sky" style="width: 61%;"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- AQI Colour Legend Cards -->
+        <div class="aqi-legend-grid" aria-label="AQI Color Level Reference">
+          <div class="legend-item">
+            <span class="legend-dot dot-green"></span>
+            <div><strong>0 – 50 (Good)</strong><small>Green • Clean air</small></div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-yellow"></span>
+            <div><strong>51 – 100 (Moderate)</strong><small>Yellow • Acceptable</small></div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-orange"></span>
+            <div><strong>101 – 150 (Sensitive)</strong><small>Orange • Caution for groups</small></div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-red"></span>
+            <div><strong>151 – 200 (Unhealthy)</strong><small>Red • Limit outdoor time</small></div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-purple"></span>
+            <div><strong>201+ (Very Unhealthy)</strong><small>Purple • Health alert</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. INTERACTIVE POLLUTION TRENDS (CHART.JS)
+         ========================================================= -->
+    <section id="trends" class="section section-tinted">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-tag">Pollution Analytics</span>
+            <h2 class="section-title">Interactive Pollution Trends</h2>
+            <p class="section-subtitle">
+              Switch between timeframes and pollutants to inspect sample historical patterns for <strong id="trends-city-label">Bengaluru</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <!-- Line / Area Trend Chart -->
+          <article class="card chart-card chart-card-wide">
+            <div class="chart-card-header">
+              <div>
+                <h3 class="chart-title">AQI &amp; Particulate Trend</h3>
+                <p class="chart-subtitle">Hover over points for detailed sample readings</p>
+              </div>
+              <div class="chart-controls">
+                <div class="segmented-control" role="group" aria-label="Select timeframe">
+                  <button type="button" class="seg-btn active" data-range="24h">24 Hours</button>
+                  <button type="button" class="seg-btn" data-range="7d">7 Days</button>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Select metric">
+                  <button type="button" class="seg-btn active" data-metric="aqi">AQI</button>
+                  <button type="button" class="seg-btn" data-metric="pm">PM2.5 &amp; PM10</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="trendChart" aria-label="Pollution trend chart"></canvas>
+            </div>
+          </article>
+
+          <!-- Pollutant Breakdown Bar Chart -->
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3 class="chart-title">Pollutant Composition</h3>
+                <p class="chart-subtitle">Sample concentrations vs. guideline thresholds</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="pollutantChart" aria-label="Pollutant composition chart"></canvas>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. HEALTH RECOMMENDATIONS SECTION
+         ========================================================= -->
+    <section id="health" class="section">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-tag">Health &amp; Safety</span>
+            <h2 class="section-title">Health Recommendations</h2>
+            <p class="section-subtitle">
+              Guidance automatically adapts to your selected location's AQI, or preview any AQI level below.
+            </p>
+          </div>
+          <!-- Level Preview Tabs -->
+          <div class="health-level-tabs" role="tablist" aria-label="Preview health guidance by AQI level">
+            <button type="button" class="level-tab active" data-level="current">Current City</button>
+            <button type="button" class="level-tab" data-level="good">Good</button>
+            <button type="button" class="level-tab" data-level="moderate">Moderate</button>
+            <button type="button" class="level-tab" data-level="sensitive">Sensitive</button>
+            <button type="button" class="level-tab" data-level="unhealthy">Unhealthy</button>
+            <button type="button" class="level-tab" data-level="very-unhealthy">Very Unhealthy</button>
+          </div>
+        </div>
+
+        <!-- Active Health Banner -->
+        <div id="health-banner" class="health-banner card aqi-surface-yellow">
+          <div class="health-banner-left">
+            <span id="health-banner-badge" class="aqi-pill aqi-yellow">Moderate (51–100)</span>
+            <h3 id="health-banner-title">Safe for Most People — Minor Caution for Sensitive Groups</h3>
+            <p id="health-banner-desc">
+              Most residents can continue normal outdoor plans. Individuals with asthma or respiratory sensitivity should watch for symptoms during intense exercise.
+            </p>
+          </div>
+          <div class="health-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4 Categorized Recommendation Cards -->
+        <div id="health-cards-grid" class="health-cards-grid">
+          <!-- Dynamically populated by js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. POLLUTION PREDICTION / FORECAST SECTION
+         ========================================================= -->
+    <section id="forecast" class="section section-tinted">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-tag">Predictive Outlook</span>
+            <h2 class="section-title">Air Quality Forecast</h2>
+            <p class="section-subtitle">
+              Illustrative sample forecast model showing expected AQI shifts for <strong id="forecast-city-label">Bengaluru</strong>.
+            </p>
+          </div>
+
+          <div class="segmented-control" role="group" aria-label="Forecast view">
+            <button type="button" class="seg-btn active" data-forecast-view="5day">5-Day Outlook</button>
+            <button type="button" class="seg-btn" data-forecast-view="24hour">Next 24 Hours</button>
+          </div>
+        </div>
+
+        <div id="forecast-cards-grid" class="forecast-grid">
+          <!-- Populated dynamically by js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. POLLUTION ALERT NOTIFICATIONS SECTION
+         ========================================================= -->
+    <section id="alerts" class="section">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-tag">Early Warning System</span>
+            <h2 class="section-title">Pollution Alert Notifications</h2>
+            <p class="section-subtitle">
+              Configure your custom AQI alert threshold and manage sample air quality warnings.
+            </p>
+          </div>
+        </div>
+
+        <div class="alerts-layout">
+          <!-- Alert Preferences & Threshold Control -->
+          <aside class="card alert-settings-card">
+            <h3 class="card-heading">Alert Threshold Settings</h3>
+            <p class="card-subtext">
+              Trigger an instant in-app alert banner whenever a selected location meets or exceeds your AQI limit.
+            </p>
+
+            <div class="threshold-control">
+              <div class="threshold-label-row">
+                <label for="threshold-slider">Alert when AQI &ge;</label>
+                <span id="threshold-value-badge" class="aqi-pill aqi-orange">100 AQI</span>
+              </div>
+              <input
+                type="range"
+                id="threshold-slider"
+                min="50"
+                max="250"
+                step="10"
+                value="100"
+                aria-label="AQI alert threshold"
+              />
+              <div class="threshold-ticks">
+                <span>50 (Good)</span>
+                <span>150 (Unhealthy)</span>
+                <span>250 (Severe)</span>
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span>Auto-notify on city switch</span>
+                <input type="checkbox" id="auto-notify-toggle" checked />
+              </label>
+              <label class="toggle-row">
+                <span>Show sensitive-group advisories</span>
+                <input type="checkbox" id="sensitive-advisory-toggle" checked />
+              </label>
+            </div>
+
+            <div class="alert-btn-stack">
+              <button id="test-alert-btn" type="button" class="btn btn-primary btn-full">
+                Trigger Test Notification
+              </button>
+              <button id="check-city-alert-btn" type="button" class="btn btn-outline btn-full">
+                Check Current City Against Threshold
+              </button>
+            </div>
+          </aside>
+
+          <!-- Active Alert Feed -->
+          <div class="card alert-feed-card">
+            <div class="alert-feed-header">
+              <div>
+                <h3 class="card-heading">Sample Alert Feed</h3>
+                <p class="card-subtext">Filter by severity or dismiss alerts you have reviewed.</p>
+              </div>
+              <div class="alert-filters">
+                <button type="button" class="filter-chip active" data-alert-filter="all">All</button>
+                <button type="button" class="filter-chip" data-alert-filter="critical">High / Severe</button>
+                <button type="button" class="filter-chip" data-alert-filter="advisory">Advisory</button>
+                <button id="reset-alerts-btn" type="button" class="btn-link">Restore All</button>
+              </div>
+            </div>
+
+            <div id="alert-feed-list" class="alert-feed-list">
+              <!-- Populated dynamically by js/app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="brand-logo">
+          <span class="logo-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="36" height="36" rx="10" fill="#10b981" />
+              <path
+                d="M11 22.5C11 16.7 15.7 12 21.5 12H28.5C28.5 18.4 23.8 23.5 17.5 23.5H13.5"
+                stroke="#ffffff"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Air<span>Aware</span></span>
+            <span class="brand-tagline">Smart Air Pollution Monitoring System</span>
+          </span>
+        </a>
+        <p class="footer-note">
+          Built with clean HTML, CSS, JavaScript, and Chart.js (with built-in offline canvas fallback).
+          All air quality figures, forecasts, and alerts displayed in this interface are realistic
+          <strong>sample demonstration data</strong> and should not be treated as live hardware sensor readings.
+        </p>
+      </div>
+
+      <div class="footer-links-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#trends">Trends</a></li>
+          <li><a href="#health">Health Advice</a></li>
+          <li><a href="#forecast">Forecast</a></li>
+          <li><a href="#alerts">Alerts</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-col">
+        <h4>AQI Scale</h4>
+        <ul>
+          <li><span class="legend-dot dot-green"></span> 0–50 Good</li>
+          <li><span class="legend-dot dot-yellow"></span> 51–100 Moderate</li>
+          <li><span class="legend-dot dot-orange"></span> 101–150 Sensitive</li>
+          <li><span class="legend-dot dot-red"></span> 151–200 Unhealthy</li>
+          <li><span class="legend-dot dot-purple"></span> 201+ Very Unhealthy</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <span>&copy; 2026 AirAware Monitoring Project. Educational &amp; Demonstration Web App.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modular JavaScript Files -->
+  <script src="js/data.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
